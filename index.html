@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malla Curricular Ing. Química</title>
+  <link href="https://fonts.googleapis.com/css2?family=Avenir&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Avenir', sans-serif;
+      background: #f0f8ff;
+      margin: 0;
+      padding: 1rem;
+    }
+    h1 {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 0.2rem;
+    }
+    h2.subtitle {
+      text-align: center;
+      font-weight: bold;
+      font-style: italic;
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+    }
+    #creditos {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 1.5rem;
+    }
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .grid-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      border-top: 2px solid #ccc;
+      padding-top: 1rem;
+    }
+    .semester {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      min-width: 220px;
+    }
+    .semester h2 {
+      font-size: 1.1rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .subject {
+      padding: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .blocked {
+      background-color: #FF7477;
+      text-decoration: none;
+    }
+    .available {
+      background-color: #4EDAE4;
+    }
+    .approved {
+      background-color: #A0E8DE;
+      text-decoration: line-through;
+    }
+    @media (max-width: 768px) {
+      .grid-row {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Malla Curricular Ing. Química 👩‍🔬👩‍💻</h1>
+  <h2 class="subtitle">UNAL-Bog</h2>
+  <div id="creditos">Créditos aprobados: 0 / 160</div>
+  <div class="wrapper">
+    <div class="grid-row" id="row1"></div>
+    <div class="grid-row" id="row2"></div>
+  </div>
+  <script>
+    const materias = {
+      "1": [
+        {id:"quimica", nombre:"Principios de Química", creditos:3},
+        {id:"calculo_dif", nombre:"Cálculo Diferencial", creditos:4},
+        {id:"intro_iq", nombre:"Introducción a la Ingeniería Química", creditos:3},
+        {id:"algebra", nombre:"Álgebra Lineal", creditos:4},
+        {id:"libre1", nombre:"Libre elección", creditos:3},
+      ],
+      "2": [
+        {id:"lab_quimica", nombre:"Laboratorio de técnicas básicas en química", creditos:3},
+        {id:"opt_ing", nombre:"Optativa - Herramientas de la Ingeniería*", creditos:3},
+        {id:"calculo_int", nombre:"Cálculo Integral", creditos:4, req:["calculo_dif"]},
+        {id:"mecanica", nombre:"Fundamentos de Mecánica", creditos:4, req:["calculo_dif"]},
+        {id:"balance_mat", nombre:"Balance de Materia", creditos:3},
+      ],
+      "3": [
+        {id:"analisis", nombre:"Principios de Análisis Químico", creditos:3, req:["quimica"]},
+        {id:"inorganica", nombre:"Principios de Química Inorgánica", creditos:3, req:["quimica"]},
+        {id:"biologia", nombre:"Biología Molecular y Celular", creditos:3},
+        {id:"calculo_var", nombre:"Cálculo en Varias Variables", creditos:4, req:["calculo_int"]},
+        {id:"electricidad", nombre:"Fundamentos de Electricidad y Magnetismo", creditos:4, req:["calculo_int","mecanica"]},
+        {id:"termo", nombre:"Termodinámica", creditos:3, req:["balance_mat","calculo_dif"]},
+      ],
+      "4": [
+        {id:"lab_analisis", nombre:"Lab. de Principios de Análisis Químico", creditos:3, req:["quimica","lab_quimica"]},
+        {id:"organica", nombre:"Principios de Química Orgánica", creditos:3, req:["quimica"]},
+        {id:"estadistica", nombre:"Probabilidad y Estadística", creditos:3, req:["calculo_dif"]},
+        {id:"ecuaciones", nombre:"Ecuaciones Diferenciales", creditos:4, req:["calculo_int","algebra"]},
+        {id:"fluidos", nombre:"Fluidos", creditos:3, req:["termo","mecanica"]},
+        {id:"taller1", nombre:"Taller 1", creditos:1, req:["termo"]},
+        {id:"termoquimica", nombre:"Termodinámica Química", creditos:3, req:["calculo_var","termo"]},
+      ],
+      "5": [
+        {id:"lab_org", nombre:"Lab. de Principios de Química Orgánica", creditos:2, req:["organica","lab_analisis"]},
+        {id:"metodos", nombre:"Métodos Numéricos", creditos:3, req:["ecuaciones"]},
+        {id:"eco", nombre:"Ingeniería Económica", creditos:3, req:["calculo_int"]},
+        {id:"calor", nombre:"Transferencia de Calor", creditos:4, req:["termo","ecuaciones"]},
+        {id:"solidos", nombre:"Manejo de Sólidos", creditos:3, req:["fluidos"]},
+        {id:"balance_energia", nombre:"Balance de Energía y Equilibrio Químico", creditos:3, req:["termoquimica"]},
+      ],
+      "6": [
+        {id:"bioprocesos", nombre:"Principios de los Procesos Biotecnológicos", creditos:3, req:["lab_org","balance_energia"]},
+        {id:"masa", nombre:"Transferencia de Masa", creditos:3, req:["ecuaciones"]},
+        {id:"taller2", nombre:"Taller de I.Q (2)", creditos:2, req:["solidos","eco"]},
+        {id:"lab_termoprop", nombre:"Lab. de Propiedades Termodinámicas y de Transporte", creditos:3, req:["balance_energia"]},
+        {id:"reacciones", nombre:"Ingeniería de Reacciones Químicas", creditos:3, req:["balance_energia"]},
+        {id:"opt_termo", nombre:"Optativa - Termodinámica*", creditos:3, req:["balance_energia"]},
+      ],
+      "7": [
+        {id:"opt_econ", nombre:"Optativa - Ciencias Económicas y Administrativas*", creditos:3, req:["eco"]},
+        {id:"gestion", nombre:"Gerencia y Gestión de Proyectos", creditos:3, req:["eco"]},
+        {id:"separacion", nombre:"Operaciones de Separación", creditos:3, req:["balance_energia","masa"]},
+        {id:"lab_fluids", nombre:"Lab. Fluidos, Sólidos y Calor", creditos:3, req:["solidos","calor"]},
+        {id:"libre2", nombre:"Libre elección", creditos:3},
+        {id:"libre3", nombre:"Libre elección", creditos:3},
+      ],
+      "8": [
+        {id:"opt_materiales", nombre:"Optativa - Materiales*", creditos:3, req:["lab_termoprop"]},
+        {id:"control", nombre:"Control de Procesos", creditos:3, req:["reacciones","metodos"]},
+        {id:"opt_proc", nombre:"Optativa - Procesos Químicos y Bioquímicos*", creditos:3, req:["reacciones","separacion"]},
+        {id:"diseno_prod", nombre:"Diseño de Productos y Procesos Químicos y Bioquímicos", creditos:3, req:["separacion","bioprocesos"]},
+        {id:"libre4", nombre:"Libre elección - profundización", creditos:4},
+        {id:"libre5", nombre:"Libre elección", creditos:3},
+      ],
+      "9": [
+        {id:"taller_proj", nombre:"Taller de Proyectos Interdisciplinarios", creditos:3, req:["diseno_prod"]},
+        {id:"proc", nombre:"Ingeniería de Procesos", creditos:3, req:["diseno_prod"]},
+        {id:"lab_opsep", nombre:"Lab. de Operac. de Separación, Reac. y Control", creditos:3, req:["separacion","control","lab_fluids"]},
+        {id:"libre6", nombre:"Libre elección", creditos:3},
+        {id:"libre7", nombre:"Libre elección", creditos:3},
+        {id:"libre8", nombre:"Libre elección - profundización", creditos:4},
+      ],
+      "10": [
+        {id:"trabajo_grado", nombre:"Trabajo de Grado", creditos:6},
+        {id:"diseno_plantas", nombre:"Diseño de Plantas y Equipos", creditos:3, req:["control","diseno_prod"]},
+        {id:"libre9", nombre:"Libre elección", creditos:3},
+        {id:"libre10", nombre:"Libre elección", creditos:3},
+        {id:"libre11", nombre:"Libre elección", creditos:4},
+      ]
+    }
+
+    const aprobadas = new Set();
+
+    function checkRequisitos(m) {
+      if (!m.req) return true;
+      return m.req.every(r => aprobadas.has(r));
+    }
+
+    function calcularCreditos() {
+      let total = 0;
+      for (const lista of Object.values(materias)) {
+        for (const m of lista) {
+          if (aprobadas.has(m.id)) {
+            total += m.creditos;
+          }
+        }
+      }
+      document.getElementById("creditos").textContent = `Créditos aprobados: ${total} / 160`;
+    }
+
+    function render() {
+      const row1 = document.getElementById("row1");
+      const row2 = document.getElementById("row2");
+      row1.innerHTML = "";
+      row2.innerHTML = "";
+      for (const [semestre, lista] of Object.entries(materias)) {
+        const col = document.createElement("div");
+        col.className = "semester";
+        col.innerHTML = `<h2>Semestre ${semestre}</h2>`;
+        for (const mat of lista) {
+          const div = document.createElement("div");
+          div.className = "subject";
+          if (aprobadas.has(mat.id)) {
+            div.classList.add("approved");
+          } else if (checkRequisitos(mat)) {
+            div.classList.add("available");
+          } else {
+            div.classList.add("blocked");
+          }
+          div.textContent = `${mat.creditos} - ${mat.nombre}`;
+          div.onclick = () => {
+            if (checkRequisitos(mat)) {
+              if (aprobadas.has(mat.id)) {
+                aprobadas.delete(mat.id);
+              } else {
+                aprobadas.add(mat.id);
+              }
+              render();
+              calcularCreditos();
+            }
+          }
+          col.appendChild(div);
+        }
+        (parseInt(semestre) <= 5 ? row1 : row2).appendChild(col);
+      }
+      calcularCreditos();
+    }
+
+    render();
+  </script>
+</body>
+</html>
